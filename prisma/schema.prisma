@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Guild {
+  id                   String      @id
+  name                 String
+  iconHash             String?
+  ownerUserId          String?
+  staffRoleIds         String[]    @default([])
+  cachedRoles          Json        @default("[]")
+  alertChannelId       String?
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  stripeStatus         String?
+  plan                 String      @default("free")
+  isDemo               Boolean     @default(false)
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  channels             Channel[]
+  questions            Question[]
+  responders           Responder[]
+}
+
+model Channel {
+  id         String     @id
+  guildId    String
+  guild      Guild      @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  name       String
+  type       String
+  parentId   String?
+  slaMinutes Int        @default(60)
+  watched    Boolean    @default(false)
+  position   Int        @default(0)
+  questions  Question[]
+
+  @@index([guildId])
+}
+
+model Question {
+  id                 String    @id @default(cuid())
+  guildId            String
+  guild              Guild     @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channelId          String
+  channel            Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  threadId           String?
+  messageId          String
+  authorId           String
+  authorName         String
+  content            String
+  jumpUrl            String
+  askedAt            DateTime
+  firstResponseAt    DateTime?
+  firstResponseMs    Int?
+  firstResponderId   String?
+  firstResponderName String?
+  firstResponderKind String?
+  resolvedAt         DateTime?
+  resolvedVia        String?
+  alertedAt          DateTime?
+
+  @@unique([guildId, messageId])
+  @@index([guildId, askedAt])
+  @@index([channelId, askedAt])
+  @@index([guildId, firstResponseAt])
+}
+
+model Responder {
+  id         String @id @default(cuid())
+  guildId    String
+  guild      Guild  @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  userId     String
+  username   String
+  kind       String
+  replyCount Int    @default(0)
+
+  @@unique([guildId, userId])
+}
+
+model User {
+  id        String   @id
+  username  String
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
