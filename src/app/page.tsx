@@ -52,7 +52,7 @@ export default async function HomePage() {
           </div>
           <dl className="grid gap-4 sm:grid-cols-4">
             <SampleStat label="Answer coverage" value="78%" />
-            <SampleStat label="Median first response" value="18m" />
+            <SampleStat label="Median first response" value="15m" />
             <SampleStat label="p90 first response" value="55m" />
             <SampleStat label="Unanswered" value="4" />
           </dl>

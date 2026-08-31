@@ -16,7 +16,7 @@ async function main() {
   await prisma.guild.create({
     data: {
       id: DEMO_GUILD_ID,
-      name: "Acme Engineers (sample)",
+      name: "Acme Engineers",
       isDemo: true,
       plan: "free",
       staffRoleIds: ["seed-role-staff", "seed-role-mod"],
